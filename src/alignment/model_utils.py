@@ -20,13 +20,18 @@ from trl import ModelConfig, get_kbit_device_map, get_quantization_config
 from .configs import SFTConfig
 
 
-def get_tokenizer(model_args: ModelConfig, training_args: SFTConfig) -> PreTrainedTokenizer:
+def get_tokenizer(model_args: ModelConfig, training_args: SFTConfig, tokenizer_path: str = None) -> PreTrainedTokenizer:
     """Get the tokenizer for the model."""
-    tokenizer = AutoTokenizer.from_pretrained(
-        model_args.model_name_or_path,
-        revision=model_args.model_revision,
-        trust_remote_code=model_args.trust_remote_code,
-    )
+    if tokenizer_path:
+        tokenizer = AutoTokenizer.from_pretrained(
+            tokenizer_path
+        )
+    else:
+        tokenizer = AutoTokenizer.from_pretrained(
+            model_args.model_name_or_path,
+            revision=model_args.model_revision,
+            trust_remote_code=model_args.trust_remote_code,
+        )
 
     if training_args.chat_template is not None:
         tokenizer.chat_template = training_args.chat_template

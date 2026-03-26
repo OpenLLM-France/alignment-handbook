@@ -45,13 +45,13 @@ from transformers import set_seed
 from transformers.trainer_utils import get_last_checkpoint
 
 from alignment import ScriptArguments, SFTConfig, get_dataset, get_model, get_tokenizer
-from trl import ModelConfig, SFTTrainer, TrlParser, get_peft_config, setup_chat_format
+from trl import ModelConfig, SFTTrainer, TrlParser, get_peft_config
 
 
 logger = logging.getLogger(__name__)
 
 
-def main(script_args, training_args, model_args):
+def main(script_args, training_args, model_args, tokenizer_path=None):
     # Set seed for reproducibility
     set_seed(training_args.seed)
 
@@ -88,14 +88,16 @@ def main(script_args, training_args, model_args):
     ################
     # Load tokenizer
     ################
-    tokenizer = get_tokenizer(model_args, training_args)
+    tokenizer = get_tokenizer(model_args, training_args, tokenizer_path=tokenizer_path)
     ############
     # Load model
     ############
     logger.info("*** Loading model ***")
     model = get_model(model_args, training_args)
 
+
     if tokenizer.chat_template is None:
+        from trl import setup_chat_format
         logger.info("No chat template provided, using ChatML.")
         model, tokenizer = setup_chat_format(model, tokenizer, format="chatml")
 
@@ -110,6 +112,13 @@ def main(script_args, training_args, model_args):
         processing_class=tokenizer,
         peft_config=get_peft_config(model_args),
     )
+
+    sample = trainer.train_dataset[0]
+    for k, v in sample.items():
+        print(f"\n\n### Key {k}\n")
+        print(v)
+    print("\n\n### Decode\n")
+    print(tokenizer.decode(sample["input_ids"]))
 
     ###############
     # Training loop
@@ -170,5 +179,9 @@ def main(script_args, training_args, model_args):
 
 if __name__ == "__main__":
     parser = TrlParser((ScriptArguments, SFTConfig, ModelConfig))
-    script_args, training_args, model_args = parser.parse_args_and_config()
-    main(script_args, training_args, model_args)
+    script_args, training_args, model_args, remaining_args = parser.parse_args_and_config(fail_with_unknown_args=False, return_remaining_strings=True)
+    tokenizer_path = None
+    if "--tokenizer_name_or_path" in remaining_args:
+        idx = remaining_args.index("--tokenizer_name_or_path")
+        tokenizer_path = remaining_args[idx + 1]
+    main(script_args, training_args, model_args, tokenizer_path)

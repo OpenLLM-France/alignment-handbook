@@ -1,0 +1,207 @@
+# trl 0.22.0 - 4 gpus - 1M tokens per batch
+# Model arguments
+model_name_or_path: /lustre/fsn1/projects/rech/qgz/commun/OpenLLM-BPI-output/pretrain/luciole_final/Luciole-1B-Base-ftfyfix/huggingface_checkpoints/Luciole-1B-Base-phase5-context-extension-131k-step0005960-totalstep1204876
+tokenizer_name_or_path: /lustre/fsn1/projects/rech/qgz/commun/OpenLLM-BPI-output/pretrain/luciole_serie/tokenizer_128k-arab-regional_v2_instruct_nothink
+torch_dtype: bfloat16
+attn_implementation: flash_attention_2
+trust_remote_code: true
+
+# Data training arguments
+dataset_mixture:
+  datasets:
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: chat_everyday_conversations_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: chat_nemotron_nothink_deduplicated_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: chat_pleias_fr_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: chat_system_chats_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: code_dolci_python_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: code_nemotron_nothink_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: hardcoded_en_10_one_to_one
+      split: train
+      columns:
+        - messages
+      weight: 1.
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: hardcoded_fr_10_one_to_one
+      split: train
+      columns:
+        - messages
+      weight: 1.
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: math_nemotron_fr_nothink_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: math_nemotron_nothink_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: nli_flan2_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: rag_hotpot_complet
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: rag_smol_instruct_rewrite_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: rag_smol_rewrite_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: rag_smol_summarize_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: rag_tatqa_complet
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: science_nemotron_nothink_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: trans_croissant_2turns_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: trans_europarl_2turns_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: trans_hieu_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: trans_marta_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: trans_NC17_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: trans_philipp_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: trans_wide00006_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+    - id: OpenLLM-BPI/SFT_dataset_v3
+      config: trans_wide00016_processed_train
+      split: train
+      columns:
+        - messages
+      weight: 1.0
+  seed: 0
+dataset_num_proc: 12
+eos_token: <|im_end|>
+
+# SFT trainer config
+assistant_only_loss: true
+bf16: true
+ddp_timeout: 18000 # avoid nccl errors when tokenizing large datasets
+do_eval: false
+eval_strategy: 'no'
+gradient_accumulation_steps: 16
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+output_dir: /lustre/fsn1/projects/rech/qgz/commun/OpenLLM-BPI-output/finetune/olivier/trl_all_new/luciole1b_sft_all_new_v5_shuffle
+hub_strategy: every_save
+learning_rate: 3.0e-05
+log_level: info
+logging_steps: 1
+logging_strategy: steps
+lr_scheduler_type: cosine_with_min_lr
+lr_scheduler_kwargs:
+  min_lr_rate: 0.1
+packing: true
+packing_strategy: bfd 
+max_grad_norm: 1.0
+max_length: 16384
+max_steps: -1
+num_train_epochs: 4
+overwrite_output_dir: true
+per_device_train_batch_size: 1
+push_to_hub: false
+report_to:
+- tensorboard
+save_strategy: steps
+save_steps: 200
+save_total_limit: 5
+seed: 42
+use_liger_kernel: false
+warmup_ratio: 0.03
+run_name: luciole1b_sft_all_new_v5_shuffle
+average_tokens_across_devices: true
+# Add
+dataloader_drop_last: true
+weight_decay: 0.1
+shuffle_dataset: true
