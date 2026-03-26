@@ -104,6 +104,19 @@ sudo apt-get install git-lfs
 
 You can now check out the `scripts` and `recipes` directories for instructions on how to train some models 🪁!
 
+### On Jean-Zay
+
+```bash
+module load arch/h100 
+module load uv/0.8.3
+module load cuda/12.6.3
+uv venv $SCRATCH/handbook --python 3.11 && source handbook/bin/activate && uv pip install --upgrade pip
+uv pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu126
+uv pip install .
+uv pip install trl==0.26.0 
+uv pip install "flash-attn==2.7.4.post1" --no-build-isolation
+```
+
 ## Project structure
 
 ```
